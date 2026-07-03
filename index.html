@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ahmad Masood — AI Creative Designer & Video Creator</title>
+<meta name="description" content="Ahmad Masood — AI Creative Designer, AI Video Creator and Prompt Engineer. Cinematic AI video, image generation, thumbnails, CGI and commercial content.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0B0E0E;
+    --ink-2:#0F1414;
+    --panel:#131A1A;
+    --line:#233233;
+    --teal:#2F8F8C;
+    --teal-dim:#1C5856;
+    --orange:#E8762E;
+    --orange-dim:#9C4E1D;
+    --cream:#F3EEE3;
+    --muted:#93A1A0;
+    --shadow:rgba(0,0,0,.45);
+    --display:'Bebas Neue', sans-serif;
+    --body:'Inter', sans-serif;
+    --mono:'IBM Plex Mono', monospace;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important;}
+  }
+
+  body{
+    background:var(--ink);
+    color:var(--cream);
+    font-family:var(--body);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  a{color:inherit; text-decoration:none;}
+  img{max-width:100%; display:block;}
+
+  ::selection{background:var(--orange); color:var(--ink);}
+
+  :focus-visible{
+    outline:2px solid var(--orange);
+    outline-offset:3px;
+  }
+
+  /* ---------- grain overlay ---------- */
+  .grain{
+    position:fixed; inset:0; z-index:999; pointer-events:none;
+    opacity:.05; mix-blend-mode:overlay;
+  }
+
+  .wrap{max-width:1180px; margin:0 auto; padding:0 24px;}
+
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--orange);
+    display:flex; align-items:center; gap:10px;
+    margin-bottom:14px;
+  }
+  .eyebrow::before{
+    content:'';
+    width:18px; height:1px; background:var(--orange);
+    display:inline-block;
+  }
+
+  h2.section-title{
+    font-family:var(--display);
+    font-size:clamp(34px,6vw,56px);
+    letter-spacing:.01em;
+    line-height:1;
+    color:var(--cream);
+    margin-bottom:8px;
+  }
+
+  .section{padding:96px 0; border-bottom:1px solid var(--line);}
+  .section-head{margin-bottom:48px; max-width:640px;}
+  .section-sub{color:var(--muted); font-size:15px; max-width:520px;}
+
+  /* ---------- top scrub bar / nav ---------- */
+  .scrubbar{
+    position:fixed; top:0; left:0; right:0; z-index:500;
+    background:rgba(11,14,14,.86);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .scrub-progress{
+    height:2px; background:var(--orange); width:0%;
+    transition:width .08s linear;
+  }
+  .scrub-row{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:12px 24px; gap:20px; max-width:1180px; margin:0 auto;
+  }
+  .scrub-mark{
+    font-family:var(--display); font-size:20px; letter-spacing:.05em;
+    border:1px solid var(--orange); color:var(--orange);
+    width:34px; height:30px; display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .scrub-links{
+    display:flex; gap:22px; overflow-x:auto; scrollbar-width:none;
+    font-family:var(--mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase;
+  }
+  .scrub-links::-webkit-scrollbar{display:none;}
+  .scrub-links a{color:var(--muted); white-space:nowrap; transition:color .2s;}
+  .scrub-links a:hover, .scrub-links a:focus-visible{color:var(--orange);}
+  .scrub-time{
+    font-family:var(--mono); font-size:12px; color:var(--muted);
+    display:flex; align-items:center; gap:7px; flex-shrink:0;
+  }
+  .rec-dot{
+    width:7px; height:7px; border-radius:50%; background:var(--orange);
+    animation:pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1;} 50%{opacity:.25;}}
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;
+    min-height:100vh;
+    display:flex; flex-direction:column; justify-content:center;
+    padding:0 0;
+    overflow:hidden;
+  }
+  .letterbox{
+    height:clamp(22px,4.5vh,46px);
+    background:#000;
+    flex-shrink:0;
+  }
+  .hero-frame{
+    position:relative;
+    flex:1;
+    display:flex; flex-direction:column; justify-content:center;
+    padding:80px 24px;
+    background:
+      radial-gradient(ellipse at 20% 15%, rgba(47,143,140,.18), transparent 55%),
+      radial-gradient(ellipse at 85% 80%, rgba(232,118,46,.14), transparent 55%);
+  }
+  .bracket{
+    position:absolute; width:26px; height:26px; border-color:var(--orange);
+    opacity:.6;
+  }
+  .bracket.tl{top:18px; left:18px; border-top:2px solid; border-left:2px solid;}
+  .bracket.tr{top:18px; right:18px; border-top:2px solid; border-right:2px solid;}
+  .bracket.bl{bottom:18px; left:18px; border-bottom:2px solid; border-left:2px solid;}
+  .bracket.br{bottom:18px; right:18px; border-bottom:2px solid; border-right:2px solid;}
+
+  .hero-inner{max-width:1180px; margin:0 auto; width:100%; text-align:center;}
+  .hero-name{
+    font-family:var(--display);
+    font-size:clamp(54px,12vw,128px);
+    letter-spacing:.02em;
+    line-height:.95;
+    color:var(--cream);
+  }
+  .hero-role{
+    font-family:var(--mono);
+    font-size:clamp(11px,1.6vw,15px);
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--teal);
+    margin:18px 0 22px;
+  }
+  .hero-tagline{
+    max-width:560px; margin:0 auto 40px;
+    color:var(--muted); font-size:17px;
+  }
+  .hero-ctas{display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin-bottom:56px;}
+  .btn{
+    font-family:var(--mono); font-size:12px; letter-spacing:.12em; text-transform:uppercase;
+    padding:14px 26px; border-radius:2px; transition:transform .2s, background .2s, color .2s;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn-primary{background:var(--orange); color:var(--ink);}
+  .btn-primary:hover, .btn-primary:focus-visible{transform:translateY(-2px); background:#f08a47;}
+  .btn-ghost{border:1px solid var(--line); color:var(--cream);}
+  .btn-ghost:hover, .btn-ghost:focus-visible{border-color:var(--teal); color:var(--teal);}
+
+  .hero-meta{
+    display:flex; align-items:center; justify-content:center; gap:28px;
+    font-family:var(--mono); font-size:12px; color:var(--muted); flex-wrap:wrap;
+  }
+  .hero-meta .rec-dot{background:#e84e2e;}
+
+  /* ---------- about ---------- */
+  .about-grid{display:grid; grid-template-columns:1fr 1fr; gap:64px; align-items:start;}
+  .about-text p{color:#d8d2c4; font-size:16px; margin-bottom:18px; max-width:540px;}
+  .about-stats{display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--line); border:1px solid var(--line);}
+  .stat{background:var(--panel); padding:26px 22px;}
+  .stat-num{font-family:var(--display); font-size:40px; color:var(--orange); line-height:1;}
+  .stat-label{font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-top:8px;}
+
+  @media (max-width:760px){.about-grid{grid-template-columns:1fr; gap:36px;}}
+
+  /* ---------- experience tracks ---------- */
+  .track{margin-bottom:40px;}
+  .track-head{
+    display:flex; align-items:baseline; justify-content:space-between; gap:16px;
+    margin-bottom:18px; flex-wrap:wrap;
+  }
+  .track-title{font-family:var(--mono); font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:var(--cream);}
+  .track-badge{
+    font-family:var(--mono); font-size:11px; letter-spacing:.08em;
+    color:var(--ink); background:var(--teal); padding:4px 10px; border-radius:2px;
+  }
+  .track-lane{
+    position:relative; display:flex; gap:14px; overflow-x:auto; padding:6px 0 16px;
+    border-top:1px solid var(--line);
+  }
+  .clip{
+    flex:0 0 auto; min-width:168px;
+    background:var(--panel); border:1px solid var(--line); border-top:3px solid var(--teal);
+    padding:16px 16px 14px;
+  }
+  .clip.alt{border-top-color:var(--orange);}
+  .clip-name{font-size:14px; font-weight:600; color:var(--cream); margin-bottom:4px;}
+  .clip-tag{font-family:var(--mono); font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em;}
+
+  /* ---------- shot list (services) ---------- */
+  .shotlist{width:100%; border-collapse:collapse;}
+  .shotlist thead th{
+    text-align:left; font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--muted); padding:10px 14px; border-bottom:1px solid var(--line);
+  }
+  .shotlist tbody td{
+    padding:14px 14px; border-bottom:1px solid var(--line); font-size:14.5px; vertical-align:top;
+  }
+  .shotlist tbody tr:hover{background:rgba(47,143,140,.06);}
+  .shot-num{font-family:var(--mono); color:var(--orange); white-space:nowrap; width:64px;}
+  .shot-setup{color:var(--cream); font-weight:600; white-space:nowrap;}
+  .shot-note{color:var(--muted);}
+  .shotlist-scroll{overflow-x:auto;}
+
+  /* ---------- tools / asset bin ---------- */
+  .bin{display:flex; flex-wrap:wrap; gap:10px;}
+  .chip{
+    font-family:var(--mono); font-size:12px; letter-spacing:.04em;
+    border:1px solid var(--line); padding:9px 14px; display:flex; gap:8px; align-items:center;
+    color:var(--cream);
+  }
+  .chip::before{content:'▣'; color:var(--teal); font-size:11px;}
+
+  /* ---------- spec sheet (why choose) ---------- */
+  .spec{border:1px solid var(--line);}
+  .spec-row{
+    display:flex; justify-content:space-between; gap:20px;
+    padding:14px 20px; border-bottom:1px solid var(--line);
+    font-family:var(--mono); font-size:13px;
+  }
+  .spec-row:last-child{border-bottom:none;}
+  .spec-key{color:var(--muted); letter-spacing:.06em; text-transform:uppercase;}
+  .spec-val{color:var(--orange); text-align:right;}
+
+  /* ---------- portfolio reels ---------- */
+  .reel-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px;}
+  @media (max-width:900px){.reel-grid{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:560px){.reel-grid{grid-template-columns:1fr;}}
+  .reel{
+    border:1px dashed var(--line); padding:18px; position:relative;
+    min-height:180px; display:flex; flex-direction:column; justify-content:space-between;
+    background:var(--panel);
+  }
+  .reel-top{display:flex; justify-content:space-between; align-items:flex-start; gap:10px;}
+  .reel-id{font-family:var(--mono); font-size:11px; color:var(--orange); letter-spacing:.08em;}
+  .reel-ratio{font-family:var(--mono); font-size:10px; color:var(--muted); border:1px solid var(--line); padding:2px 6px;}
+  .reel-name{font-size:15px; font-weight:600; color:var(--cream); margin-top:14px;}
+  .reel-note{font-size:12.5px; color:var(--muted); margin-top:6px;}
+  .reel-plus{
+    font-family:var(--mono); font-size:11px; color:var(--teal); letter-spacing:.1em;
+    margin-top:14px; text-transform:uppercase;
+  }
+
+  /* ---------- feedback ---------- */
+  .feedback-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px;}
+  @media (max-width:860px){.feedback-grid{grid-template-columns:1fr;}}
+  .feedback-card{
+    border:1px dashed var(--line); padding:20px; background:var(--panel); min-height:140px;
+    display:flex; flex-direction:column; justify-content:space-between;
+  }
+  .platform-tag{
+    font-family:var(--mono); font-size:10px; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--ink); background:var(--teal); display:inline-block; padding:3px 8px; align-self:flex-start;
+  }
+  .feedback-card p{color:var(--muted); font-size:13px; margin-top:14px;}
+
+  /* ---------- contact ---------- */
+  .contact-section{padding:0; border-bottom:none;}
+  .contact-frame{
+    background:radial-gradient(ellipse at 50% 0%, rgba(232,118,46,.12), transparent 60%);
+    padding:110px 24px 70px; text-align:center;
+  }
+  .contact-frame h2{
+    font-family:var(--display); font-size:clamp(38px,7vw,72px); line-height:1.02; color:var(--cream);
+  }
+  .contact-frame .section-sub{margin:18px auto 36px; text-align:center;}
+  .contact-actions{display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin-bottom:44px;}
+  .contact-lines{
+    font-family:var(--mono); font-size:13px; color:var(--muted);
+    display:flex; flex-direction:column; gap:6px; align-items:center;
+  }
+  .contact-lines a:hover, .contact-lines a:focus-visible{color:var(--orange);}
+
+  footer{padding:28px 24px; text-align:center; font-family:var(--mono); font-size:11px; color:var(--muted); letter-spacing:.04em;}
+
+  @media (max-width:600px){
+    .section{padding:64px 0;}
+    .scrub-links{display:none;}
+  }
+
+  /* ---------- loader ---------- */
+  #loader{
+    position:fixed; inset:0; z-index:2000;
+    background:var(--ink);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px;
+    transition:opacity .6s ease, visibility .6s ease;
+  }
+  #loader.out{ opacity:0; visibility:hidden; pointer-events:none; }
+  .loader-mark{
+    font-family:var(--display); font-size:clamp(28px,6vw,44px); letter-spacing:.04em; color:var(--cream);
+  }
+  .loader-bar-track{ width:200px; height:1px; background:var(--line); overflow:hidden; }
+  .loader-bar-fill{ height:100%; width:0%; background:var(--orange); }
+  .loader-pct{ font-family:var(--mono); font-size:11px; letter-spacing:.14em; color:var(--muted); }
+  .loader-tag{ font-family:var(--mono); font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--teal); }
+
+  /* ---------- cursor reticle ---------- */
+  .reticle{
+    position:fixed; top:0; left:0; width:30px; height:30px; pointer-events:none; z-index:1500;
+    transform:translate(-50%,-50%); opacity:0; transition:opacity .25s, width .25s, height .25s;
+  }
+  .reticle.show{ opacity:.85; }
+  .reticle::before, .reticle::after{ content:''; position:absolute; border-color:var(--orange); }
+  .reticle::before{ top:0; left:0; width:8px; height:8px; border-top:1.5px solid; border-left:1.5px solid; }
+  .reticle::after{ bottom:0; right:0; width:8px; height:8px; border-bottom:1.5px solid; border-right:1.5px solid; }
+  .reticle .r-dot{ position:absolute; top:50%; left:50%; width:3px; height:3px; background:var(--orange); border-radius:50%; transform:translate(-50%,-50%); }
+  .reticle .r-tl, .reticle .r-br{ position:absolute; width:8px; height:8px; border-color:var(--orange); }
+  .reticle.hover{ width:46px; height:46px; opacity:1; }
+  @media (prefers-reduced-motion: reduce){ .reticle{ display:none; } }
+
+  /* ---------- drifting orbs ---------- */
+  .orb{ position:absolute; border-radius:50%; filter:blur(70px); pointer-events:none; opacity:.5; }
+  .orb-teal{ width:380px; height:380px; background:var(--teal); top:-120px; left:-80px; animation:driftA 16s ease-in-out infinite; }
+  .orb-orange{ width:300px; height:300px; background:var(--orange); bottom:-100px; right:-60px; opacity:.35; animation:driftB 14s ease-in-out infinite; }
+  @keyframes driftA{ 0%,100%{transform:translate(0,0);} 50%{transform:translate(40px,30px);} }
+  @keyframes driftB{ 0%,100%{transform:translate(0,0);} 50%{transform:translate(-35px,-25px);} }
+
+  /* ---------- typed line ---------- */
+  .typed-wrap{
+    font-family:var(--mono); font-size:clamp(13px,2vw,16px); color:var(--teal);
+    margin-bottom:18px; min-height:1.4em;
+  }
+  .typed-word{ color:var(--cream); font-weight:600; }
+  .caret{ display:inline-block; width:1px; height:1em; background:var(--orange); margin-left:2px; vertical-align:-2px; animation:caretBlink .9s step-end infinite; }
+  @keyframes caretBlink{ 0%,100%{opacity:1;} 50%{opacity:0;} }
+
+  /* ---------- scroll reveal ---------- */
+  .reveal{ opacity:0; transform:translateY(26px); transition:opacity .7s ease, transform .7s ease; }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+
+  /* ---------- hover glow upgrades ---------- */
+  .clip, .chip, .reel, .feedback-card{ transition:transform .25s, box-shadow .25s, border-color .25s; }
+  .clip:hover{ transform:translateY(-4px); box-shadow:0 14px 30px rgba(0,0,0,.4); }
+  .chip:hover{ border-color:var(--teal); color:var(--teal); }
+  .reel:hover{ transform:translateY(-3px); border-color:var(--orange); box-shadow:0 16px 36px rgba(0,0,0,.4); }
+  .feedback-card:hover{ transform:translateY(-3px); border-color:var(--teal); }
+
+  /* ---------- reel image gallery ---------- */
+  .reel-imgs{ display:grid; gap:6px; margin:10px 0; }
+  .reel-imgs.cols-2{ grid-template-columns:1fr 1fr; }
+  .reel-imgs.cols-3{ grid-template-columns:1fr 1fr 1fr; }
+  .reel-imgs.cols-1{ grid-template-columns:1fr; }
+  .reel-imgs img{
+    width:100%; aspect-ratio:16/9; object-fit:cover;
+    border:1px solid var(--line); display:block;
+    transition:transform .3s, filter .3s;
+  }
+  .reel-imgs.cols-1 img{ aspect-ratio:16/9; }
+  .reel-imgs img:hover{ transform:scale(1.03); filter:brightness(1.12); }
+</style>
+</head>
+<body>
+
+<!-- ===== LOADER ===== -->
+<div id="loader">
+  <div class="loader-mark">AM.</div>
+  <div class="loader-bar-track"><div class="loader-bar-fill" id="loaderFill"></div></div>
+  <div class="loader-pct" id="loaderPct">FOCUSING — 0%</div>
+  <div class="loader-tag">AI Creative Designer · AI Video Creator</div>
+</div>
+
+<!-- ===== CURSOR RETICLE ===== -->
+<div class="reticle" id="reticle"><span class="r-dot"></span></div>
+
+<svg class="grain" width="100%" height="100%">
+  <filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/></filter>
+  <rect width="100%" height="100%" filter="url(#n)"/>
+</svg>
+
+<!-- ===== SCRUB BAR / NAV ===== -->
+<div class="scrubbar">
+  <div class="scrub-progress" id="scrubProgress"></div>
+  <div class="scrub-row">
+    <span class="scrub-mark">AM</span>
+    <nav class="scrub-links">
+      <a href="#about">About</a>
+      <a href="#experience">Experience</a>
+      <a href="#services">Services</a>
+      <a href="#tools">Tools</a>
+      <a href="#why">Why Me</a>
+      <a href="#work">Work</a>
+      <a href="#feedback">Feedback</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <span class="scrub-time"><span class="rec-dot" aria-hidden="true"></span> REC <span id="timecode">00:00:00:00</span></span>
+  </div>
+</div>
+
+<!-- ===== HERO ===== -->
+<header class="hero">
+  <div class="letterbox" aria-hidden="true"></div>
+  <div class="hero-frame">
+    <div class="orb orb-teal" aria-hidden="true"></div>
+    <div class="orb orb-orange" aria-hidden="true"></div>
+    <span class="bracket tl" aria-hidden="true"></span>
+    <span class="bracket tr" aria-hidden="true"></span>
+    <span class="bracket bl" aria-hidden="true"></span>
+    <span class="bracket br" aria-hidden="true"></span>
+    <div class="hero-inner">
+      <div class="eyebrow" style="justify-content:center;">Portfolio Reel — 2026</div>
+      <h1 class="hero-name">AHMAD MASOOD</h1>
+      <p class="hero-role">AI Creative Designer · AI Video Creator · Prompt Engineer</p>
+      <p class="typed-wrap">I create <span class="typed-word" id="typedWord">cinematic ads</span><span class="caret"></span></p>
+      <p class="hero-tagline">Cinematic AI video, AI imagery and motion design — taken from first prompt to final cut, for brands, YouTube channels and creators worldwide.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="#work">View Work</a>
+        <a class="btn btn-ghost" href="#contact">Get In Touch</a>
+      </div>
+      <div class="hero-meta">
+        <span><span class="rec-dot" aria-hidden="true"></span> Available Worldwide</span>
+        <span>4 Years In Production</span>
+        <span>WhatsApp · Instagram · Facebook</span>
+      </div>
+    </div>
+  </div>
+  <div class="letterbox" aria-hidden="true"></div>
+</header>
+
+<main>
+
+  <!-- ===== ABOUT ===== -->
+  <section class="section" id="about">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Director's Note</div>
+        <h2 class="section-title">About</h2>
+      </div>
+      <div class="about-grid">
+        <div class="about-text">
+          <p>I'm Ahmad Masood, an AI Creative Designer with three-plus years behind CapCut and one year of focused, professional work in AI-powered content creation.</p>
+          <p>I build high-quality AI images, cinematic AI videos, YouTube thumbnails, documentary animations, CGI content and commercial ads using the latest generative tools. I've delivered creative work for YouTube channels, businesses and brands through direct client relationships on WhatsApp, Facebook and Instagram.</p>
+          <p>My goal stays simple: visually stunning, high-converting content that helps a channel or brand grow.</p>
+        </div>
+        <div class="about-stats">
+          <div class="stat"><div class="stat-num" data-count="3" data-suffix="+">0</div><div class="stat-label">Years Video Editing</div></div>
+          <div class="stat"><div class="stat-num" data-count="1" data-suffix="">0</div><div class="stat-label">Year AI Production</div></div>
+          <div class="stat"><div class="stat-num" data-count="19" data-suffix="">0</div><div class="stat-label">Services Offered</div></div>
+          <div class="stat"><div class="stat-num">∞</div><div class="stat-label">Worldwide Reach</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== EXPERIENCE ===== -->
+  <section class="section" id="experience">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Timeline</div>
+        <h2 class="section-title">Experience</h2>
+        <p class="section-sub">Two production tracks, running in parallel.</p>
+      </div>
+
+      <div class="track">
+        <div class="track-head">
+          <span class="track-title">Track A — AI Content Production</span>
+          <span class="track-badge">1 YR ACTIVE</span>
+        </div>
+        <div class="track-lane">
+          <div class="clip"><div class="clip-name">Google Flow (Veo 3)</div><div class="clip-tag">AI Video</div></div>
+          <div class="clip"><div class="clip-name">SuperGrok</div><div class="clip-tag">AI Generation</div></div>
+          <div class="clip"><div class="clip-name">Seedance</div><div class="clip-tag">AI Video</div></div>
+          <div class="clip"><div class="clip-name">Prompt Engineering</div><div class="clip-tag">Direction</div></div>
+          <div class="clip"><div class="clip-name">AI Image Generation</div><div class="clip-tag">Stills</div></div>
+          <div class="clip"><div class="clip-name">AI Video Generation</div><div class="clip-tag">Motion</div></div>
+        </div>
+      </div>
+
+      <div class="track">
+        <div class="track-head">
+          <span class="track-title">Track B — Video Editing</span>
+          <span class="track-badge" style="background:var(--orange);">3 YRS ACTIVE</span>
+        </div>
+        <div class="track-lane">
+          <div class="clip alt"><div class="clip-name">CapCut Pro Editing</div><div class="clip-tag">Core Tool</div></div>
+          <div class="clip alt"><div class="clip-name">Short-Form Content</div><div class="clip-tag">Reels / Shorts</div></div>
+          <div class="clip alt"><div class="clip-name">Documentary Editing</div><div class="clip-tag">Long-Form</div></div>
+          <div class="clip alt"><div class="clip-name">Social Media Content</div><div class="clip-tag">Multi-Platform</div></div>
+          <div class="clip alt"><div class="clip-name">Commercial Videos</div><div class="clip-tag">Brand Work</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SERVICES — SHOT LIST ===== -->
+  <section class="section" id="services">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Shot List</div>
+        <h2 class="section-title">Services</h2>
+        <p class="section-sub">Every setup I shoot, in order — from generation to final polish.</p>
+      </div>
+      <div class="shotlist-scroll">
+        <table class="shotlist">
+          <thead>
+            <tr><th>Shot</th><th>Setup</th><th>Notes</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="shot-num">01</td><td class="shot-setup">AI Image Generation</td><td class="shot-note">High-resolution stills from prompt to final image.</td></tr>
+            <tr><td class="shot-num">02</td><td class="shot-setup">AI Video Generation</td><td class="shot-note">Cinematic clips built with Veo 3, Seedance and SuperGrok.</td></tr>
+            <tr><td class="shot-num">03</td><td class="shot-setup">Cinematic AI Commercials</td><td class="shot-note">Brand-ready ad spots with a film-grade look.</td></tr>
+            <tr><td class="shot-num">04</td><td class="shot-setup">YouTube Thumbnail Design</td><td class="shot-note">High-CTR thumbnails built to stop the scroll.</td></tr>
+            <tr><td class="shot-num">05</td><td class="shot-setup">Documentary Video Production</td><td class="shot-note">True-crime, historical and mystery-style edits.</td></tr>
+            <tr><td class="shot-num">06</td><td class="shot-setup">3D AI Animation</td><td class="shot-note">Dimensional motion sequences generated with AI.</td></tr>
+            <tr><td class="shot-num">07</td><td class="shot-setup">Stick Figure Animation</td><td class="shot-note">Simple, fast-reading explainer-style motion.</td></tr>
+            <tr><td class="shot-num">08</td><td class="shot-setup">CGI Video Creation</td><td class="shot-note">Computer-generated visuals for product and brand work.</td></tr>
+            <tr><td class="shot-num">09</td><td class="shot-setup">Gym Promotional Videos</td><td class="shot-note">High-energy edits built for fitness brands.</td></tr>
+            <tr><td class="shot-num">10</td><td class="shot-setup">Product Advertisement Videos</td><td class="shot-note">Commercial-style ads for physical products.</td></tr>
+            <tr><td class="shot-num">11</td><td class="shot-setup">AI Storytelling Videos</td><td class="shot-note">Narrative-led content generated start to finish.</td></tr>
+            <tr><td class="shot-num">12</td><td class="shot-setup">Map Animation</td><td class="shot-note">Animated maps for travel, history and news content.</td></tr>
+            <tr><td class="shot-num">13</td><td class="shot-setup">Motion Graphics</td><td class="shot-note">Titles, lower-thirds and animated brand elements.</td></tr>
+            <tr><td class="shot-num">14</td><td class="shot-setup">Prompt Engineering</td><td class="shot-note">Precise prompts that get the model to the right result faster.</td></tr>
+            <tr><td class="shot-num">15</td><td class="shot-setup">Photo Enhancement</td><td class="shot-note">Cleanup, color and detail correction on existing images.</td></tr>
+            <tr><td class="shot-num">16</td><td class="shot-setup">Background Removal</td><td class="shot-note">Clean cut-outs ready for any backdrop.</td></tr>
+            <tr><td class="shot-num">17</td><td class="shot-setup">Image Upscaling</td><td class="shot-note">Sharper, larger output without losing detail.</td></tr>
+            <tr><td class="shot-num">18</td><td class="shot-setup">Social Media Content</td><td class="shot-note">Platform-ready posts and clips across channels.</td></tr>
+            <tr><td class="shot-num">19</td><td class="shot-setup">Shorts &amp; Reels Editing</td><td class="shot-note">Fast-paced vertical edits built for retention.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TOOLS ===== -->
+  <section class="section" id="tools">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Asset Bin</div>
+        <h2 class="section-title">Tools &amp; Platforms</h2>
+      </div>
+      <div class="bin">
+        <span class="chip">Google Flow (Veo 3)</span>
+        <span class="chip">SuperGrok</span>
+        <span class="chip">Seedance</span>
+        <span class="chip">ChatGPT</span>
+        <span class="chip">CapCut</span>
+        <span class="chip">AI Image Generators</span>
+        <span class="chip">AI Video Generation Tools</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== WHY CHOOSE ME — SPEC SHEET ===== -->
+  <section class="section" id="why">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Render Settings</div>
+        <h2 class="section-title">Why Choose Me</h2>
+      </div>
+      <div class="spec">
+        <div class="spec-row"><span class="spec-key">Quality</span><span class="spec-val">Professional Grade</span></div>
+        <div class="spec-row"><span class="spec-key">Delivery</span><span class="spec-val">Fast Turnaround</span></div>
+        <div class="spec-row"><span class="spec-key">Concepts</span><span class="spec-val">Original &amp; Cinematic</span></div>
+        <div class="spec-row"><span class="spec-key">Prompt Engineering</span><span class="spec-val">Advanced</span></div>
+        <div class="spec-row"><span class="spec-key">Attention To Detail</span><span class="spec-val">High Precision</span></div>
+        <div class="spec-row"><span class="spec-key">Client Focus</span><span class="spec-val">Satisfaction-Driven</span></div>
+        <div class="spec-row"><span class="spec-key">Communication</span><span class="spec-val">Clear &amp; Responsive</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PORTFOLIO — REELS ===== -->
+  <section class="section" id="work">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Screening Room</div>
+        <h2 class="section-title">Portfolio Showcase</h2>
+        <p class="section-sub">Nine reels, ready to load. Drop in stills, frames, links or QR codes as the work comes in.</p>
+      </div>
+      <div class="reel-grid">
+
+        <div class="reel">
+          <div class="reel-top"><span class="reel-id">REEL 01</span><span class="reel-ratio">1:1</span></div>
+          <div><div class="reel-name">AI Image Generation</div><div class="reel-note">Best AI-generated stills — including Islamic &amp; AJ Official channel work.</div></div>
+          <a href="https://drive.google.com/drive/folders/1hwO0LBq_VOZeZKPtntt__F0b0s9DZLWj?usp=drive_link" target="_blank" rel="noopener" class="btn btn-ghost" style="margin-top:14px;font-size:11px;padding:10px 16px;">▶ View Islamic / AJ Official Work</a>
+        </div>
+
+        <div class="reel">
+          <div class="reel-top"><span class="reel-id">REEL 02</span><span class="reel-ratio">16:9</span></div>
+          <div><div class="reel-name">AI Video Generation</div><div class="reel-note">Cinematic clips built with Veo 3, Seedance &amp; SuperGrok.</div></div>
+          <a href="https://drive.google.com/drive/folders/1tr-q6pzxOKVklu4dz0lGEfeAUgjQ46kW?usp=drive_link" target="_blank" rel="noopener" class="btn btn-ghost" style="margin-top:14px;font-size:11px;padding:10px 16px;">▶ Watch Full Reel</a>
+        </div>
+
+        <div class="reel">
+          <div class="reel-top"><span class="reel-id">REEL 03</span><span class="reel-ratio">16:9</span></div>
+          <div class="reel-imgs cols-2">
+            <img src="https://i.ibb.co/pjX5HZgT/Hg-T0rkrc-XMIhd-jpg.jpg" alt="YouTube Thumbnail 1" loading="lazy">
+            <img src="https://i.ibb.co/XkDcLcqZ/v-Rqf-SGBq-GEEhd-jpg.jpg" alt="YouTube Thumbnail 2" loading="lazy">
+          </div>
+          <div><div class="reel-name">YouTube Thumbnails</div><div class="reel-note">High-CTR thumbnails built to stop the scroll.</div></div>
+        </div>
+
+        <div class="reel">
+          <div class="reel-top"><span class="reel-id">REEL 04</span><span class="reel-ratio">16:9</span></div>
+          <div><div class="reel-name">Documentary Projects</div><div class="reel-note">MH370, true-crime, historical &amp; war history pieces.</div></div>
+          <a href="https://drive.google.com/drive/folders/188BdfCLerNWHEQUYtKYN5i0-mRoG2xd9?usp=drive_link" target="_blank" rel="noopener" class="btn btn-ghost" style="margin-top:14px;font-size:11px;padding:10px 16px;">▶ Watch Full Reel</a>
+        </div>
+
+        <div class="reel">
+          <div class="reel-top"><span class="reel-id">REEL 05</span><span class="reel-ratio">16:9</span></div>
+          <div class="reel-imgs cols-3">
+            <img src="https://i.ibb.co/v6TWJX74/video-capture-1761928483741.png" alt="Cartoon Animation 1" loading="lazy">
+            <img src="https://i.ibb.co/fYcYs2DJ/video-capture-1763387258410.png" alt="Cartoon Animation 2" loading="lazy">
+            <img src="https://i.ibb.co/ns7qt1gy/video-capture-1762781751502.png" alt="Cartoon Animation 3" loading="lazy">
+          </div>
+          <div><div class="reel-name">CGI &amp; 3D Animation</div><div class="reel-note">3D cartoon animation &amp; CGI visual work.</div></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+            <a href="https://drive.google.com/drive/folders/1nDar4ArFkboGtGeWSMwlE50OjQNTqMba?usp=drive_link" target="_blank" rel="noopener" class="btn btn-ghost" style="font-size:11px;padding:10px 16px;">▶ CGI &amp; Animation</a>
+            <a href="https://drive.google.com/drive/folders/1g1PdTlfLq27-hM-Y5qFhJc3pLnkLwfNl?usp=drive_link" target="_blank" rel="noopener" class="btn btn-ghost" style="font-size:11px;padding:10px 16px;">▶ Stick Animation</a>
+          </div>
+        </div>
+
+        <div class="reel">
+          <div class="reel-top"><span class="reel-id">REEL 06</span><span class="reel-ratio">1:1</span></div>
+          <div><div class="reel-name">Product Advertisements</div><div class="reel-note">Coolers and other commercial work.</div></div>
+          <div class="reel-plus">+ Add Media</div>
+        </div>
+
+        <div class="reel">
+          <div class="reel-top"><span class="reel-id">REEL 07</span><span class="reel-ratio">9:16</span></div>
+          <div><div class="reel-name">Gym &amp; Fitness Videos</div><div class="reel-note">High-energy promotional edits for fitness brands.</div></div>
+          <a href="https://drive.google.com/drive/folders/10cqVX3iuzcowcZaW-bN2gPr3oUrvehbv?usp=drive_link" target="_blank" rel="noopener" class="btn btn-ghost" style="margin-top:14px;font-size:11px;padding:10px 16px;">▶ Watch Full Reel</a>
+        </div>
+
+        <div class="reel">
+          <div class="reel-top"><span class="reel-id">REEL 08</span><span class="reel-ratio">16:9</span></div>
+          <div><div class="reel-name">Map Animations</div><div class="reel-note">Animated map samples.</div></div>
+          <div class="reel-plus">+ Add Media</div>
+        </div>
+
+        <div class="reel">
+          <div class="reel-top"><span class="reel-id">REEL 09</span><span class="reel-ratio">1:1</span></div>
+          <div><div class="reel-name">Before &amp; After Edits</div><div class="reel-note">Side-by-side editing comparisons.</div></div>
+          <div class="reel-plus">+ Add Media</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FEEDBACK ===== -->
+  <section class="section" id="feedback">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Dailies</div>
+        <h2 class="section-title">Client Feedback</h2>
+        <p class="section-sub">Drop in screenshots or quotes from real client conversations.</p>
+      </div>
+      <div class="feedback-grid">
+        <div class="feedback-card">
+          <span class="platform-tag">WhatsApp</span>
+          <p>+ Add a screenshot or quote from a WhatsApp client conversation.</p>
+        </div>
+        <div class="feedback-card">
+          <span class="platform-tag" style="background:var(--orange);">Instagram</span>
+          <p>+ Add a screenshot or quote from an Instagram client message.</p>
+        </div>
+        <div class="feedback-card">
+          <span class="platform-tag">Facebook</span>
+          <p>+ Add a screenshot or quote from a Facebook client message.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===== CONTACT ===== -->
+<section class="contact-section" id="contact">
+  <div class="contact-frame">
+    <div class="eyebrow" style="justify-content:center;">Final Cut</div>
+    <h2>Let's Create Something Cinematic</h2>
+    <p class="section-sub">Available for freelance projects worldwide — reach out and let's talk about your next video, image set or campaign.</p>
+    <div class="contact-actions">
+      <a class="btn btn-primary" href="mailto:ahmedmasood2200@gmail.com">Email Ahmad</a>
+      <a class="btn btn-ghost" href="https://wa.me/923029875618">WhatsApp</a>
+    </div>
+    <div class="contact-lines">
+      <a href="tel:+923029875618">+92 302 9875618</a>
+      <a href="mailto:ahmedmasood2200@gmail.com">ahmedmasood2200@gmail.com</a>
+    </div>
+  </div>
+  <div class="letterbox" aria-hidden="true"></div>
+</section>
+
+<footer>© 2026 Ahmad Masood — AI Creative Designer · AI Video Creator · Prompt Engineer</footer>
+
+<script>
+  // scroll progress bar
+  const progress = document.getElementById('scrubProgress');
+  function updateProgress(){
+    const h = document.documentElement;
+    const scrolled = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+    progress.style.width = (isFinite(scrolled) ? scrolled : 0) + '%';
+  }
+  document.addEventListener('scroll', updateProgress, {passive:true});
+  updateProgress();
+
+  // ticking timecode (REC counter)
+  const tc = document.getElementById('timecode');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const start = performance.now();
+  const FPS = 24;
+
+  function pad(n){ return String(n).padStart(2,'0'); }
+
+  function render(elapsedMs){
+    const totalFrames = Math.floor(elapsedMs / (1000/FPS));
+    const ff = totalFrames % FPS;
+    const totalSeconds = Math.floor(totalFrames / FPS);
+    const ss = totalSeconds % 60;
+    const mm = Math.floor(totalSeconds / 60) % 60;
+    const hh = Math.floor(totalSeconds / 3600);
+    tc.textContent = `${pad(hh)}:${pad(mm)}:${pad(ss)}:${pad(ff)}`;
+  }
+
+  if (reduced){
+    setInterval(()=> render(performance.now() - start), 1000);
+  } else {
+    function loop(){
+      render(performance.now() - start);
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  }
+
+  // ---------- loader ----------
+  (function(){
+    const loader = document.getElementById('loader');
+    const fill = document.getElementById('loaderFill');
+    const pct = document.getElementById('loaderPct');
+    if (reduced){
+      loader.classList.add('out');
+      return;
+    }
+    let p = 0;
+    const tick = setInterval(()=>{
+      p += Math.random()*18 + 6;
+      if (p >= 100){ p = 100; clearInterval(tick); setTimeout(()=> loader.classList.add('out'), 250); }
+      fill.style.width = p + '%';
+      pct.textContent = 'FOCUSING — ' + Math.floor(p) + '%';
+    }, 130);
+  })();
+
+  // ---------- typed word cycler ----------
+  (function(){
+    const el = document.getElementById('typedWord');
+    if (!el) return;
+    const words = ['cinematic ads.', 'AI-generated stills.', 'scroll-stopping thumbnails.', 'documentary edits.', 'CGI commercials.'];
+    if (reduced){ el.textContent = words[0]; return; }
+    let wi = 0, ci = 0, deleting = false;
+    function step(){
+      const word = words[wi];
+      if (!deleting){
+        ci++;
+        el.textContent = word.slice(0, ci);
+        if (ci === word.length){ deleting = true; setTimeout(step, 1400); return; }
+      } else {
+        ci--;
+        el.textContent = word.slice(0, ci);
+        if (ci === 0){ deleting = false; wi = (wi + 1) % words.length; }
+      }
+      setTimeout(step, deleting ? 35 : 55);
+    }
+    step();
+  })();
+
+  // ---------- cursor reticle ----------
+  (function(){
+    const r = document.getElementById('reticle');
+    if (!r || reduced) return;
+    let shown = false;
+    function moveTo(x, y){
+      r.style.left = x + 'px';
+      r.style.top = y + 'px';
+      if (!shown){ r.classList.add('show'); shown = true; }
+    }
+    window.addEventListener('pointermove', (e)=> moveTo(e.clientX, e.clientY), {passive:true});
+    window.addEventListener('touchstart', (e)=>{
+      const t = e.touches[0];
+      if (t) moveTo(t.clientX, t.clientY);
+    }, {passive:true});
+    window.addEventListener('touchmove', (e)=>{
+      const t = e.touches[0];
+      if (t) moveTo(t.clientX, t.clientY);
+    }, {passive:true});
+    window.addEventListener('touchend', ()=>{
+      r.classList.remove('show');
+      shown = false;
+    }, {passive:true});
+    document.querySelectorAll('a, button, .clip, .reel, .chip, .feedback-card').forEach(el=>{
+      el.addEventListener('mouseenter', ()=> r.classList.add('hover'));
+      el.addEventListener('mouseleave', ()=> r.classList.remove('hover'));
+      el.addEventListener('touchstart', ()=> r.classList.add('hover'), {passive:true});
+      el.addEventListener('touchend', ()=> r.classList.remove('hover'), {passive:true});
+    });
+  })();
+
+  // ---------- scroll reveal ----------
+  (function(){
+    const targets = document.querySelectorAll('.section-head, .stat, .track, .shotlist-scroll, .bin, .spec, .reel, .feedback-card, .contact-frame .eyebrow, .contact-frame h2');
+    targets.forEach(el => el.classList.add('reveal'));
+    if (reduced){
+      targets.forEach(el => el.classList.add('in'));
+      return;
+    }
+    const obs = new IntersectionObserver((entries)=>{
+      entries.forEach(entry=>{
+        if (entry.isIntersecting){ entry.target.classList.add('in'); obs.unobserve(entry.target); }
+      });
+    }, {threshold:0.15});
+    targets.forEach(el => obs.observe(el));
+  })();
+
+  // ---------- counters ----------
+  (function(){
+    const nums = document.querySelectorAll('.stat-num[data-count]');
+    function animateCount(el){
+      const target = parseInt(el.dataset.count, 10);
+      const suffix = el.dataset.suffix || '';
+      if (reduced){ el.textContent = target + suffix; return; }
+      const dur = 900;
+      const start = performance.now();
+      function frame(now){
+        const t = Math.min(1, (now - start) / dur);
+        el.textContent = Math.floor(t * target) + suffix;
+        if (t < 1) requestAnimationFrame(frame);
+        else el.textContent = target + suffix;
+      }
+      requestAnimationFrame(frame);
+    }
+    const obs = new IntersectionObserver((entries)=>{
+      entries.forEach(entry=>{
+        if (entry.isIntersecting){ animateCount(entry.target); obs.unobserve(entry.target); }
+      });
+    }, {threshold:0.4});
+    nums.forEach(el => obs.observe(el));
+  })();
+</script>
+
+</body>
+</html>
